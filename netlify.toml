@@ -1,13 +1,21 @@
 [build]
   command = "npm run build"
   publish = "dist"
-  functions = "netlify/functions"
 
 [build.environment]
-  NODE_VERSION = "22"
+  NODE_VERSION = "24"
+  VITE_DATA_BACKEND = "atlas"
 
 [functions]
+  directory = "netlify/functions"
   node_bundler = "esbuild"
+  external_node_modules = ["mongodb"]
+
+[[redirects]]
+  from = "/api/laca"
+  to = "/.netlify/functions/laca"
+  status = 200
+  force = true
 
 [[redirects]]
   from = "/api/club/*"
@@ -19,6 +27,13 @@
   from = "/pickleball"
   to = "/pickleball/"
   status = 301
+
+# SPA: mọi route trả về index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
 
 [[headers]]
   for = "/pickleball/*"

@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "mode": "omelette",
+  "root": "project/",
+  "title": "Trang chủ hệ thống sự kiện",
+  "entry": "Laca Team App.dc.html",
+  "pages": [
+    {
+      "path": "Laca Team App.dc.html",
+      "title": "Laca Team App",
+      "kind": "page"
+    },
+    {
+      "path": "Laca Team.dc.html",
+      "title": "Laca Team",
+      "kind": "page"
+    }
+  ],
+  "migratorVersion": "artifact-migrator (claude-design-backend 3553246a6512)",
+  "createdAt": "2026-12-07T07:41:07.033Z",
+  "source": {
+    "v": 1,
+    "app": "claude-design",
+    "url": "https://claude.ai/design/p/93879b15-e3b9-4439-98ce-9ef5879293e1",
+    "projectId": "93879b15-e3b9-4439-98ce-9ef5879293e1",
+    "exportedAt": "2026-12-07T07:41:07.033Z"
+  },
+  "report": {
+    "itemsVersion": 2,
+    "pages": {
+      "total": 2,
+      "ok": 2,
+      "partial": 0,
+      "notMigrated": 0
+    },
+    "items": [],
+    "truncated": 0,
+    "truncatedLeftOut": 0
+  }
+}

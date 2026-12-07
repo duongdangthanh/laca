@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body { @apply m-0 p-0; }
+  body { @apply bg-paper text-ink font-sans antialiased; }
+  h1, h2, h3, h4 { @apply font-display m-0; }
+  a { @apply text-pink-text no-underline; }
+  ::-webkit-scrollbar { height: 6px; width: 6px; }
+  ::-webkit-scrollbar-thumb { background: #CFCACA; border-radius: 99px; }
+}
+
+@layer components {
+  .container-app { @apply max-w-[1280px] mx-auto px-[clamp(14px,3vw,32px)]; }
+  .card { @apply bg-white border border-line rounded-2xl; }
+  .btn { @apply inline-flex items-center justify-center rounded-[11px] font-bold min-h-[46px] px-[18px] py-3 text-[14.5px] cursor-pointer transition-colors disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-pink text-white shadow-btn hover:bg-pink-hover hover:text-white disabled:bg-line-soft disabled:text-muted-4 disabled:shadow-none; }
+  .btn-outline { @apply btn bg-white text-ink border-[1.5px] border-line-strong hover:border-pink hover:text-pink-text; }
+  .btn-danger-outline { @apply btn bg-white text-danger border-[1.5px] border-danger-border hover:border-danger; }
+  .link-more { @apply bg-transparent border-0 text-pink-text font-semibold text-[13.5px] cursor-pointer; }
+  .eyebrow { @apply text-[13px] font-bold tracking-[1.4px] uppercase text-pink mb-2; }
+  .input { @apply w-full min-h-[50px] px-[14px] rounded-xl border-[1.5px] border-line-strong bg-white text-[15px] focus:border-pink focus:outline-none; }
+  .h-page { @apply text-[clamp(26px,3.6vw,38px)] font-extrabold tracking-[-1.2px]; }
+  .no-scrollbar { scrollbar-width: none; }
+}

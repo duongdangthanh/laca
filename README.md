@@ -1,50 +1,44 @@
-# Laca Team & Laca Pickleball 3D
+# Laca Team
 
-- `/`: website LACA TEAM CHAMPIONSHIP hiện có, giữ nguyên nội dung.
-- `/pickleball/`: câu lạc bộ pickleball 3D, vào bằng trình duyệt và không có trang đăng nhập ChatGPT ở giao diện.
+Ứng dụng CLB Pickleball dùng React, Vite, Node.js và MongoDB Atlas. MongoDB lưu tài khoản, phiên đăng nhập, hồ sơ, trận social, rating, trạng thái thông báo và yêu cầu gia nhập.
 
-## Đưa lên Netlify
+## Chạy local với Atlas Free
 
-1. Trong Netlify chọn **Add new project → Import an existing project → GitHub**.
-2. Chọn repository `duongdangthanh/laca`, branch `main`.
-3. Để **Base directory** trống. `netlify.toml` đã khai báo:
-   - Build command: `npm run build`
-   - Publish directory: `dist`
-   - Functions directory: `netlify/functions`
-   - Node.js: `22`
-4. Deploy. Website cũ nằm ở `https://TEN-SITE.netlify.app/`; sân 3D ở `https://TEN-SITE.netlify.app/pickleball/`.
+Dùng Node.js 24 để khớp cấu hình build trên Netlify.
 
-Không cần API key hoặc biến môi trường để dùng backend hiện có. Nếu đã có Netlify site nối repo này thì push vào `main` sẽ dùng cấu hình trên trong lần deploy tiếp theo.
+1. Tạo hoặc chọn cụm **Free (M0)** trong [MongoDB Atlas](https://www.mongodb.com/docs/atlas/tutorial/deploy-free-tier-cluster/).
+2. Trong Atlas, dùng tài khoản cơ sở dữ liệu có quyền `readWrite` cho database `laca`. Thêm IP của máy chạy ứng dụng vào [IP Access List](https://www.mongodb.com/docs/atlas/security/ip-access-list/).
+3. Sao chép `.env.example` thành `.env` nếu tệp chưa có. Bật `VITE_DATA_BACKEND=atlas`, đặt `MONGODB_DB=laca` và điền `MONGODB_URI` bằng chuỗi kết nối của **Drivers → Node.js**. Biến chứa chuỗi kết nối chỉ dùng trên máy chủ.
+4. Chạy `npm ci`, sau đó `npm run dev`. Mở [http://127.0.0.1:5173](http://127.0.0.1:5173). Ở lần truy cập đầu tiên, máy chủ tạo các chỉ mục cần thiết trong MongoDB.
 
-## Backend và dữ liệu
+Khi muốn chạy demo riêng bằng dữ liệu mẫu, đặt `VITE_DATA_BACKEND=demo` rồi khởi động lại. Dữ liệu demo được lưu trong trình duyệt. Database Atlas bắt đầu với dữ liệu riêng.
 
-Giao diện game được host trên Netlify. Netlify Function `club.mjs` chuyển tiếp `/api/club/*` đến máy chủ sân hiện tại:
+## Tài khoản và duyệt
 
-`https://pickle-yard-051126.duongdangthanh01.chatgpt.site`
+- `/dang-ky` nhận họ tên, số điện thoại và mật khẩu từ 8 ký tự. Tài khoản mới ở trạng thái chờ duyệt.
+- Để cấp quyền cho admin đầu tiên, đăng ký tài khoản sẽ làm admin rồi chạy `npm run admin:promote -- 09XXXXXXXX` từ thư mục dự án. Lệnh duyệt và cấp quyền cho tài khoản khớp số điện thoại.
+- Admin đăng nhập ở `/dang-nhap` và mở **Quản lý tài khoản** tại `/app/duyet-tai-khoan`. Sau khi duyệt, người dùng có thể đăng nhập và xuất hiện trong danh sách người chơi. Để cấp quyền Admin, tìm một thành viên đã duyệt bằng số điện thoại rồi chọn **Cấp quyền Admin**.
+- `/app/ho-so` cho phép sửa tên hiển thị, giới tính, tay thuận, giới thiệu và quyền công khai lịch sử điểm.
 
-**Đây chưa phải chuyển toàn bộ máy chủ/cơ sở dữ liệu sang Netlify.** Phòng đánh đôi, chat, trạng thái người chơi và đồ uống vẫn dùng API công khai và cơ sở dữ liệu D1 hiện có. Backend phải tiếp tục chạy và giữ quyền public. Function không gửi cookie ChatGPT và không chứa khóa bí mật; mỗi người chơi có một mã phiên riêng do API tạo.
+## Ghi nhận kết quả và xếp hạng
 
-Có thể đổi backend bằng biến môi trường **LACA_API_ORIGIN**, đặt thành HTTPS origin của máy chủ API tương thích, rồi deploy lại. Bản sao mã backend trong `backend/` cùng các SQL migration được giữ để có thể chuyển máy chủ sau này; các tệp đó không được publish trong thư mục `dist`.
+- `/nhap-ket-qua` mở cho khách. Người nhập chọn hai đội, thời điểm và tỷ số từng game. MongoDB ghi trận và cập nhật điểm của mọi người chơi trong cùng một transaction.
+- Rating social của Laca lấy cảm hứng từ DUPR. Tỷ lệ điểm thực tế của đội A là tổng điểm của đội A chia tổng điểm hai đội. Tỷ lệ kỳ vọng là `1 / (1 + 10^((rating trung bình B − rating trung bình A) / 800))`, với số mũ giới hạn trong khoảng −16 đến 16. Mỗi người đội A nhận `48 × (thực tế − kỳ vọng)` điểm, làm tròn đến số nguyên. Đội B nhận mức thay đổi ngược dấu. Thắng/thua vẫn dựa trên số game thắng.
+- Rating khởi điểm là 1.500. Mốc trình độ gồm Mới bắt đầu dưới 1.400, Phong trào từ 1.400 đến 1.599, Trung cấp từ 1.600 đến 1.749 và Nâng cao từ 1.750. Hạng chính thức cần ít nhất 10 trận social trong 90 ngày tính theo ngày thi đấu.
+- Các màn sự kiện tạm ẩn. Các migration SQL trong `supabase/` là nguồn lưu trữ của phiên bản cũ.
 
-## Chơi
+## Triển khai Netlify
 
-- WASD / mũi tên hoặc chạm nền để di chuyển; kéo chuột để xoay góc nhìn.
-- Đến quầy cà phê rồi bấm **E** để gọi và nhận đồ uống ảo.
-- Đến gần ghế rồi bấm **E** để ngồi, chat hoặc uống đồ đã nhận.
-- Vào sân rồi bấm **E** để tập với máy bắn bóng hoặc mở phòng đánh đôi.
-- Phòng đôi cần đủ **4 người**. Link mời trỏ đúng `/pickleball/?room=...`.
-- **SPACE** hoặc nút Đánh bóng để giao/đánh trả. Trận dùng luật arcade đơn giản, không phải mô phỏng đầy đủ luật thi đấu chính thức.
+1. Trong Netlify, chọn **Add new project → Import an existing project**, chọn repo `duongdangthanh/laca` và nhánh `main`. Tệp `netlify.toml` đã đặt Node.js 24, bật dữ liệu Atlas và khai báo build giao diện cùng Netlify Functions.
+2. Trong **Site configuration → Environment variables**, thêm `MONGODB_URI` bằng chuỗi kết nối Atlas của tài khoản database có quyền `readWrite` trên database ứng dụng. Nếu Netlify cho chọn phạm vi biến, chọn **Functions**. Tên database mặc định là `laca`. Chỉ đặt thêm `MONGODB_DB` khi dùng tên khác. Nếu site đã từng deploy, chạy deploy mới sau khi lưu biến. [Biến môi trường của Netlify Functions](https://docs.netlify.com/build/functions/environment-variables/)
+3. Trong Atlas, cho phép nguồn kết nối của Netlify Functions trong **IP Access List**. Nếu đã có IP cố định từ Netlify hoặc từ máy chủ trung gian, thêm các IP đó. Nếu chọn **Allow Access from Anywhere** (`0.0.0.0/0`) để dùng với IP động, Atlas sẽ nhận kết nối từ mọi địa chỉ IP. Dùng tài khoản riêng của ứng dụng với quyền giới hạn trong database `laca`, mật khẩu mạnh và giữ chuỗi kết nối trong biến môi trường Netlify. [Atlas IP Access List](https://www.mongodb.com/docs/atlas/security/ip-access-list/) · [IP cố định của Netlify Functions](https://docs.netlify.com/manage/security/private-connectivity/)
+4. Khi deploy xong, mở `/api/laca?resource=members` trên domain Netlify. Phản hồi HTTP 200 dạng JSON xác nhận Function đọc được Atlas. Trang chủ `/` mở ứng dụng CLB. Thử mở trực tiếp `/nhap-ket-qua`, `/bang-xep-hang` và `/dang-nhap`. Khi dùng cùng database `laca`, tài khoản và kết quả đã lưu sẽ xuất hiện trên bản Netlify.
 
-## Chạy và kiểm tra
+Lệnh build đã khai báo là `npm run build`, thư mục publish là `dist` và thư mục Functions là `netlify/functions`. Để xem thử với dữ liệu mẫu, đổi `VITE_DATA_BACKEND` thành `demo` trong `netlify.toml` trước khi build.
 
-Dùng Node.js >=22:
 
-```sh
-npm test
-npm run build
-npx netlify-cli dev
-```
+## Sân pickleball 3D
 
-Netlify Dev cần mạng để các hoạt động trực tuyến kết nối backend; tập một mình chạy trong trình duyệt. Để test tích hợp backend mà không tạo dữ liệu production, dùng môi trường D1 local của mã nguồn Sites gốc.
+Sân 3D tiếp tục ở `/pickleball/`. Netlify chuyển tiếp `/api/club/*` tới backend hiện có của sân 3D. Có thể đặt `LACA_API_ORIGIN` trong môi trường Functions để trỏ sang backend tương thích khác. Tài khoản và rating của ứng dụng CLB dùng Atlas.
 
-Hình logo thỏ và màu nhận diện Laca lấy từ tài liệu thiết kế của nhóm. Three.js được lưu trong `pickleball/vendor/` để giao diện không phụ thuộc vào JavaScript CDN.
+Chạy `npm test` để kiểm tra đường dẫn proxy của sân 3D.
