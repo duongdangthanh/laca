@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
+import { clubSchedule, clubVenue } from '@/lib/club';
 import { cx } from './ui';
 
 const NAV = [
@@ -79,7 +80,7 @@ export default function PublicLayout() {
         <div className="max-w-[1280px] mx-auto px-[clamp(16px,4vw,40px)] py-[clamp(28px,4vw,44px)] grid gap-7 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
           <div>
             <div className="mb-3"><Logo mark={28} word={15} /></div>
-            <p className="m-0 text-sm leading-relaxed text-muted-3 max-w-[32ch]">Câu lạc bộ Pickleball Laca Team · Hà Nội. Sinh hoạt tại sân Cầu Giấy và cụm sân Mỹ Đình.</p>
+            <p className="m-0 text-sm leading-relaxed text-muted-3 max-w-[32ch]">{clubVenue}<br />{clubSchedule}</p>
           </div>
           <FooterCol title="Khám phá" links={[['/#gioi-thieu', 'Giới thiệu'], ['/#thanh-vien', 'Thành viên'], ['/bang-xep-hang', 'Bảng xếp hạng'], ['/dang-ky', 'Đăng ký']]} />
           <FooterCol title="Thành viên" links={[['/dang-nhap', 'Đăng nhập'], ['/nhap-ket-qua', 'Nhập kết quả trận đấu'], ['/app/rating', 'Hệ thống rating'], ['/app/ho-so', 'Thông tin cá nhân']]} />

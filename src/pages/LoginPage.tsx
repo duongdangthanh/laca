@@ -10,7 +10,6 @@ export default function LoginPage({ register = false }: { register?: boolean }) 
   const location = useLocation();
   const requested = (location.state as { from?: string } | null)?.from;
   const from = requested && /^\/app(?:[/?#]|$)/.test(requested) ? requested : '/app';
-  const [sent, setSent] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [demoId, setDemoId] = useState(ME_ID);
@@ -30,7 +29,6 @@ export default function LoginPage({ register = false }: { register?: boolean }) 
     try {
       if (register) {
         await signUp(phone, password, fullName);
-        setSent(true);
       } else {
         await signIn(phone, password);
       }
@@ -59,14 +57,9 @@ export default function LoginPage({ register = false }: { register?: boolean }) 
           </label>
           <button type="button" className="btn-primary" onClick={() => signInDemo(demoId)}>Đăng nhập demo</button>
         </div>
-      ) : sent ? (
-        <div className="card p-5 grid gap-3">
-          <p role="status">Đã đăng ký. Bạn có thể đăng nhập sau khi admin duyệt tài khoản.</p>
-          <Link to="/dang-nhap" state={{ from }} className="btn-primary">Về trang đăng nhập</Link>
-        </div>
       ) : (
         <form onSubmit={onSubmit} className="card p-5 grid gap-3">
-          {register && <p className="text-muted-2 text-sm">Admin sẽ duyệt trước khi bạn có thể đăng nhập. Mật khẩu cần ít nhất 8 ký tự.</p>}
+          {register && <p className="text-muted-2 text-sm">Tạo tài khoản để vào CLB ngay. Mật khẩu cần ít nhất 8 ký tự.</p>}
           {register && <label className="text-sm font-semibold">Họ và tên<input name="fullName" autoComplete="name" required maxLength={100} className="input mt-1" /></label>}
           <label className="text-sm font-semibold">Số điện thoại<input name="phone" type="tel" required autoComplete="username" maxLength={32} className="input mt-1" /></label>
           <label className="text-sm font-semibold">Mật khẩu<input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} required minLength={register ? 8 : undefined} maxLength={128} className="input mt-1" /></label>
@@ -74,7 +67,7 @@ export default function LoginPage({ register = false }: { register?: boolean }) 
         </form>
       )}
       {err && <p role="alert" className="text-danger mt-3 text-sm font-semibold">{err}</p>}
-      {!isMock && !sent && <p className="mt-5 text-sm">{register ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}{' '}
+      {!isMock && <p className="mt-5 text-sm">{register ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}{' '}
         <Link to={register ? '/dang-nhap' : '/dang-ky'} state={{ from }} className="font-bold text-pink-text">{register ? 'Đăng nhập' : 'Đăng ký'}</Link>
       </p>}
     </div>

@@ -138,7 +138,6 @@ export default function SubmitResultPage({ memberLayout = false }: { memberLayou
                 {members.error && <ErrorBox error={members.error} />}
                 {pick.map((m) => (
                   <div key={m.id} className="flex items-center gap-3 px-3 py-[10px] border-b border-line-faint">
-                    <div className="w-9 h-9 rounded-full bg-paper-4 flex-none" aria-hidden="true" />
                     <div className="flex-1 min-w-0"><div className="font-semibold text-[14.5px] truncate">{m.fullName}</div><div className="text-[12.5px] text-muted">{levelOf(m.rating)} · {num(m.rating)}</div></div>
                     <div className="flex gap-[6px] flex-none">
                       <button type="button" aria-label={`Thêm ${m.fullName} vào Đội A`} disabled={teamA.length >= size} onClick={() => setTeamA((t) => [...t, m])} className="w-11 h-11 disabled:opacity-40 rounded-[10px] border-[1.5px] border-ink bg-white text-ink font-extrabold">A</button>
@@ -148,7 +147,7 @@ export default function SubmitResultPage({ memberLayout = false }: { memberLayou
                 ))}
                 {!members.loading && !members.error && !pick.length && (
                   <div className="px-4 py-[26px] text-center text-sm text-muted">
-                    {members.data?.length ? 'Không còn thành viên phù hợp để chọn.' : 'Thành viên sẽ xuất hiện sau khi admin duyệt tài khoản.'}
+                    {members.data?.length ? 'Không còn thành viên phù hợp để chọn.' : 'Chưa có thành viên. Người chơi có thể đăng ký tài khoản để xuất hiện trong danh sách.'}
                   </div>
                 )}
               </div>
@@ -227,7 +226,6 @@ function TeamBox({ label, list, onRemove, empty, dark }: { label: string; list: 
       <div className="flex flex-col gap-2">
         {list.map((p) => (
           <div key={p.id} className="flex items-center gap-[10px] px-[10px] py-[9px] bg-paper-2 rounded-[10px]">
-            <div className="w-8 h-8 rounded-full bg-[#E4DFE1] flex-none" aria-hidden="true" />
             <span className="flex-1 min-w-0 font-semibold text-sm truncate">{p.fullName}</span>
             <button type="button" aria-label={`Bỏ ${p.fullName}`} onClick={() => onRemove(p.id)} className="w-[30px] h-[30px] rounded-lg border-0 bg-line-soft text-muted-3 flex-none">✕</button>
           </div>

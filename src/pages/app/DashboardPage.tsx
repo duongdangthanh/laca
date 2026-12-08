@@ -3,7 +3,7 @@ import { useAuth } from '@/lib/auth';
 import { useAsync } from '@/lib/useAsync';
 import { getRatingHistory } from '@/lib/api';
 import { levelOf, num, signed } from '@/lib/format';
-import { Avatar, ErrorBox, ResultBadge, Sparkline, StatTile } from '@/components/ui';
+import { ErrorBox, ResultBadge, Sparkline, StatTile } from '@/components/ui';
 
 function greeting() {
   const h = new Date().getHours();
@@ -23,7 +23,6 @@ export default function DashboardPage() {
   return (
     <div className="container-app pt-[clamp(18px,3vw,32px)] pb-24">
       <div className="flex items-center gap-[14px] mb-[22px]">
-        <Link to="/app/ho-so" aria-label="Chỉnh sửa thông tin cá nhân"><Avatar name={me.fullName} size={52} /></Link>
         <div><div className="text-[13.5px] text-muted">{greeting()}</div><h1 className="text-[clamp(22px,3vw,28px)] font-extrabold tracking-[-0.8px]">{me.fullName}</h1></div>
       </div>
 

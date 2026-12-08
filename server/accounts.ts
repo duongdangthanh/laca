@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
-import { MongoServerError, type Db, type MongoClient } from 'mongodb';
+import { MongoServerError, type ClientSession, type Db, type MongoClient } from 'mongodb';
 import type { Member } from '../src/lib/types';
 import { RequestError, parseCredentials } from './input';
 
@@ -11,7 +11,6 @@ type Account = {
   status: 'pending' | 'approved';
   role: NonNullable<Member['role']>;
   createdAt: Date;
-  approvedAt?: Date;
 };
 type Session = { _id: string; accountId: string; expiresAt: Date };
 type Attempt = { _id: string; count: number; expiresAt: Date };
@@ -42,10 +41,7 @@ export function createAccountStore(client: MongoClient, db: Db) {
 
   async function ready() {
     await Promise.all([
-      accounts.createIndexes([
-        { key: { phone: 1 }, name: 'account_phone', unique: true },
-        { key: { status: 1, createdAt: 1 }, name: 'pending_accounts' },
-      ]),
+      accounts.createIndex({ phone: 1 }, { name: 'account_phone', unique: true }),
       sessions.createIndex({ expiresAt: 1 }, { name: 'session_expiry', expireAfterSeconds: 0 }),
       attempts.createIndex({ expiresAt: 1 }, { name: 'attempt_expiry', expireAfterSeconds: 0 }),
     ]);
@@ -71,17 +67,41 @@ export function createAccountStore(client: MongoClient, db: Db) {
     }
   }
 
+  function ensureProfile(account: Account, session: ClientSession) {
+    return profiles.updateOne({ _id: account._id }, {
+      $setOnInsert: {
+        fullName: account.fullName, rating: 1500, matches: 0, wins: 0, ratingPublic: true,
+        joinedAt: account.createdAt.toISOString().slice(0, 10),
+      },
+      $set: { role: account.role },
+    }, { session, upsert: true });
+  }
+
+  async function startSession(accountId: string, session?: ClientSession) {
+    const token = randomBytes(32).toString('base64url');
+    await sessions.insertOne({
+      _id: digest(token), accountId,
+      expiresAt: new Date(Date.now() + SESSION_SECONDS * 1000),
+    }, { session });
+    return token;
+  }
+
   async function signup(input: ReturnType<typeof parseCredentials>) {
     const salt = randomBytes(16);
     const hash = await derive(input.password, salt);
+    const account: Account = {
+      _id: randomUUID(), phone: input.phone, fullName: input.fullName!,
+      passwordHash: salt.toString('hex') + ':' + hash.toString('hex'),
+      role: 'member', status: 'approved', createdAt: new Date(),
+    };
     try {
-      await accounts.insertOne({
-        _id: randomUUID(), phone: input.phone, fullName: input.fullName!,
-        passwordHash: salt.toString('hex') + ':' + hash.toString('hex'),
-        role: 'member', status: 'pending', createdAt: new Date(),
-      });
+      return await client.withSession((session) => session.withTransaction(async () => {
+        await accounts.insertOne(account, { session });
+        await ensureProfile(account, session);
+        return startSession(account._id, session);
+      }, { writeConcern: { w: 'majority' }, timeoutMS: 15_000 }));
     } catch (error) {
-      if (error instanceof MongoServerError && error.code === 11000) {
+      if (error instanceof MongoServerError && error.code === 11000 && error.keyPattern?.phone) {
         throw new RequestError(409, 'Số điện thoại này đã được đăng ký.');
       }
       throw error;
@@ -93,13 +113,9 @@ export function createAccountStore(client: MongoClient, db: Db) {
     if (!await verify(password, account?.passwordHash ?? dummyHash) || !account) {
       throw new RequestError(401, 'Số điện thoại hoặc mật khẩu chưa đúng.');
     }
-    if (account.status !== 'approved') throw new RequestError(403, 'Tài khoản đang chờ admin duyệt.');
-    const token = randomBytes(32).toString('base64url');
-    await sessions.insertOne({
-      _id: digest(token), accountId: account._id,
-      expiresAt: new Date(Date.now() + SESSION_SECONDS * 1000),
-    });
-    return token;
+    // Accounts registered before instant signup get their profile on the first successful login.
+    if (account.status === 'pending') await activateAccount({ _id: account._id });
+    return startSession(account._id);
   }
 
   async function viewer(token: string | undefined) {
@@ -114,43 +130,27 @@ export function createAccountStore(client: MongoClient, db: Db) {
     if (token && /^[\w-]{43}$/.test(token)) await sessions.deleteOne({ _id: digest(token) });
   }
 
-  async function approve(filter: { _id: string; status?: Account['status'] } | { phone: string }, promote = false) {
+  async function activateAccount(filter: { _id: string } | { phone: string }, grantAdmin = false) {
     await client.withSession((session) => session.withTransaction(async () => {
       const account = await accounts.findOne(filter, { session });
-      if (!account) {
-        const message = 'status' in filter
-          ? 'Chỉ tài khoản đã được duyệt mới có thể được cấp quyền Admin.'
-          : 'Không tìm thấy tài khoản đã đăng ký.';
-        throw new RequestError(404, message);
-      }
-      const role = promote ? 'admin' : account.role;
-      const approvedAt = account.approvedAt ?? new Date();
-      await accounts.updateOne({ _id: account._id }, { $set: { status: 'approved', approvedAt, role } }, { session });
-      await profiles.updateOne({ _id: account._id }, {
-        $setOnInsert: {
-          fullName: account.fullName, rating: 1500, matches: 0, wins: 0,
-          ratingPublic: true, joinedAt: approvedAt.toISOString().slice(0, 10),
-        },
-        $set: { role },
-      }, { session, upsert: true });
+      if (!account) throw new RequestError(404, 'Không tìm thấy tài khoản đã đăng ký.');
+      if (!grantAdmin && account.status === 'approved') return;
+      const role = grantAdmin ? 'admin' : account.role;
+      await accounts.updateOne({ _id: account._id }, { $set: { status: 'approved', role } }, { session });
+      await ensureProfile({ ...account, role }, session);
     }, { writeConcern: { w: 'majority' }, timeoutMS: 15_000 }));
   }
 
   return {
-    ready, checkLimit, signup, login, viewer, logout, approve,
-    grantAdmin: (id: string) => approve({ _id: id, status: 'approved' }, true),
-    async findApproved(phone: string) {
-      const account = await accounts.findOne({ phone, status: 'approved' }, {
+    ready, checkLimit, signup, login, viewer, logout,
+    grantAdmin: (filter: { _id: string } | { phone: string }) => activateAccount(filter, true),
+    async findAccount(phone: string) {
+      const account = await accounts.findOne({ phone }, {
         projection: { phone: 1, fullName: 1, role: 1 },
       });
       if (!account) return null;
       const profile = await profiles.findOne({ _id: account._id }, { projection: { fullName: 1 } });
       return { id: account._id, phone: account.phone, fullName: profile?.fullName ?? account.fullName, role: account.role };
-    },
-    async pending() {
-      const rows = await accounts.find({ status: 'pending' }, { projection: { phone: 1, fullName: 1, createdAt: 1 } })
-        .sort({ createdAt: 1, _id: 1 }).limit(100).toArray();
-      return rows.map((row) => ({ id: row._id, phone: row.phone, fullName: row.fullName, createdAt: row.createdAt.toISOString() }));
     },
   };
 }

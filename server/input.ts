@@ -104,16 +104,6 @@ export function parseProfile(value: unknown): ProfileInput {
   };
 }
 
-export function parseJoinRequest(value: unknown) {
-  const row = object(value);
-  return {
-    fullName: text(row.fullName, 'Họ và tên', 100, true),
-    phone: text(row.phone, 'Số điện thoại', 50, true),
-    level: text(row.level, 'Trình độ', 100),
-    note: text(row.note, 'Ghi chú', 1000),
-  };
-}
-
 export function normalizePhone(value: unknown): string {
   let phone = typeof value === 'string' ? value.trim().replace(/[\s().-]/g, '') : '';
   if (/^0[0-9]{9}$/.test(phone)) phone = '+84' + phone.slice(1);

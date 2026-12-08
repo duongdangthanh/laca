@@ -4,7 +4,7 @@ import { useAsync } from '@/lib/useAsync';
 import { getEvent, listMembers } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { KIND_LABEL, levelOf, num } from '@/lib/format';
-import { Avatar, ErrorBox, ImagePlaceholder, Loading, Pill, UnderTab, eventStatus } from '@/components/ui';
+import { ErrorBox, ImagePlaceholder, Loading, Pill, UnderTab, eventStatus } from '@/components/ui';
 
 type Tab = 'info' | 'formats' | 'players';
 
@@ -88,7 +88,6 @@ export default function EventDetailPage() {
               <h2 className="text-[17px] font-extrabold mb-[14px]">Đã đăng ký · {e.registered} người</h2>
               {(players.data ?? []).slice(0, 6).map((p) => (
                 <Link key={p.id} to={`/thanh-vien/${p.id}`} className="flex items-center gap-3 py-[10px] border-b border-line-faint text-ink">
-                  <Avatar name={p.fullName} size={38} />
                   <div className="flex-1 min-w-0"><div className="font-semibold text-[14.5px] truncate">{p.fullName}</div><div className="text-[12.5px] text-muted">{levelOf(p.rating)}</div></div>
                   <span className="font-display font-extrabold text-sm">{num(p.rating)}</span>
                 </Link>

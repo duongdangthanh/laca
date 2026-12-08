@@ -1,6 +1,6 @@
 import { openAtlasStore } from './atlas-store';
 import { SESSION_SECONDS } from './accounts';
-import { isUuid, parseAccountPhone, parseCredentials, parseJoinRequest, parseMatch, parseProfile, readJson, RequestError } from './input';
+import { isUuid, parseAccountPhone, parseCredentials, parseMatch, parseProfile, readJson, RequestError } from './input';
 
 const SESSION_COOKIE = 'laca_session';
 
@@ -50,10 +50,11 @@ export function createAtlasHandler(env: AtlasEnvironment) {
       }
 
       switch (request.method + ' ' + url.searchParams.get('resource')) {
-        case 'POST signup':
+        case 'POST signup': {
           await db.accounts.checkLimit('signup', address);
-          await db.accounts.signup(parseCredentials(await readJson(request), true));
-          return json({ ok: true }, 201);
+          const token = await db.accounts.signup(parseCredentials(await readJson(request), true));
+          return json({ ok: true }, 201, cookie(token, SESSION_SECONDS, url));
+        }
         case 'POST login': {
           await db.accounts.checkLimit('login', address);
           const { phone, password } = parseCredentials(await readJson(request), false);
@@ -93,23 +94,13 @@ export function createAtlasHandler(env: AtlasEnvironment) {
         case 'PATCH notifications':
           await db.markNotificationsRead((await requireViewer()).id);
           return json({ ok: true });
-        case 'GET pending':
-          await requireViewer(true);
-          return json(await db.accounts.pending());
-        case 'POST approve':
-          await requireViewer(true);
-          await db.accounts.approve({ _id: idParam() });
-          return json({ ok: true });
         case 'POST admin-candidate':
           await requireViewer(true);
-          return json(await db.accounts.findApproved(parseAccountPhone(await readJson(request))));
+          return json(await db.accounts.findAccount(parseAccountPhone(await readJson(request))));
         case 'POST grant-admin':
           await requireViewer(true);
-          await db.accounts.grantAdmin(idParam());
+          await db.accounts.grantAdmin({ _id: idParam() });
           return json({ ok: true });
-        case 'POST join':
-          await db.addJoinRequest(parseJoinRequest(await readJson(request)));
-          return json({ ok: true }, 201);
         default:
           throw new RequestError(404, 'Không tìm thấy chức năng này.');
       }

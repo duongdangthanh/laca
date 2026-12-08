@@ -67,7 +67,7 @@ export default function EditProfilePage() {
           <Link to={`/thanh-vien/${me.id}`} className="btn-outline">Xem hồ sơ công khai</Link>
         </div>
       </form>
-      {me.role === 'admin' && <Link to="/app/duyet-tai-khoan" className="btn-outline mt-4 mr-2">Quản lý tài khoản</Link>}
+      {me.role === 'admin' && <Link to="/app/quan-ly-tai-khoan" className="btn-outline mt-4 mr-2">Quản lý tài khoản</Link>}
       <button type="button" className="btn-outline mt-4"
         onClick={() => signOut().catch((cause: Error) => setError(cause.message))}>Đăng xuất</button>
     </div>

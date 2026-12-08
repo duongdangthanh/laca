@@ -9,8 +9,8 @@ async function promote() {
   const db = openAtlasStore(env.MONGODB_URI, env.MONGODB_DB || 'laca');
   try {
     await db.ready();
-    await db.accounts.approve({ phone }, true);
-    console.log('Đã duyệt và cấp quyền admin.');
+    await db.accounts.grantAdmin({ phone });
+    console.log('Đã cấp quyền Admin.');
   } finally {
     await db.close();
   }

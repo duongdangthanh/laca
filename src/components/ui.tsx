@@ -1,23 +1,10 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { initials, sparkPoints, KIND_LABEL, num } from '@/lib/format';
+import { sparkPoints, KIND_LABEL, num } from '@/lib/format';
 import type { ClubEvent, EventKind } from '@/lib/types';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 export { cx };
-
-export function Avatar({ name, size = 42, dark = false, className }: { name: string; size?: number; dark?: boolean; className?: string }) {
-  return (
-    <div
-      className={cx('rounded-full flex-none flex items-center justify-center font-display font-extrabold tracking-[0.5px]',
-        dark ? 'bg-ink-3 text-pink-pale' : 'bg-paper-4 text-muted-3', className)}
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.32) }}
-      aria-hidden="true"
-    >
-      {initials(name)}
-    </div>
-  );
-}
 
 /** Ô T/B (thắng/bại) */
 export function ResultBadge({ win, size = 26 }: { win: boolean; size?: number }) {

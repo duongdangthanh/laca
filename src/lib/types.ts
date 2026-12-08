@@ -20,7 +20,6 @@ export interface Member {
   gender?: 'nam' | 'nu';
   handedness?: 'Tay phải' | 'Tay trái';
   bio?: string;
-  avatarUrl?: string | null;
   rating: number;
   matches: number;
   wins: number;
@@ -90,11 +89,9 @@ export interface NewMatchInput {
   games: MatchGame[];
 }
 
-export interface PendingAccount {
+export interface AdminCandidate {
   id: string;
   fullName: string;
   phone: string;
-  createdAt: string;
+  role: NonNullable<Member['role']>;
 }
-
-export type ApprovedAccount = Pick<PendingAccount, 'id' | 'fullName' | 'phone'> & { role: NonNullable<Member['role']> };

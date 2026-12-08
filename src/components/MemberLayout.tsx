@@ -3,7 +3,7 @@ import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { useAsync } from '@/lib/useAsync';
 import { listNotifications } from '@/lib/api';
-import { Avatar, ErrorBox, Loading, cx } from './ui';
+import { ErrorBox, Loading, cx } from './ui';
 
 const NAV = [
   { to: '/app', label: 'Tổng quan', end: true },
@@ -29,7 +29,7 @@ export default function MemberLayout() {
   if (loading) return <Loading />;
   if (!me && loc.pathname.replace(/\/$/, '') === '/app/nhap-ket-qua') return <Navigate to="/nhap-ket-qua" replace />;
   if (!me) return <Navigate to="/dang-nhap" replace state={{ from: loc.pathname + loc.search + loc.hash }} />;
-  const nav = me.role === 'admin' ? [...NAV, { to: '/app/duyet-tai-khoan', label: 'Quản lý tài khoản' }] : NAV;
+  const nav = me.role === 'admin' ? [...NAV, { to: '/app/quan-ly-tai-khoan', label: 'Quản lý tài khoản' }] : NAV;
   const unread = noti.data?.filter((n) => !n.read).length ?? 0;
 
   return (
@@ -54,9 +54,7 @@ export default function MemberLayout() {
               🔔
               {unread > 0 && <span className="absolute top-[6px] right-[6px] min-w-[17px] h-[17px] px-1 rounded-full bg-pink text-white text-[10.5px] font-bold flex items-center justify-center">{unread}</span>}
             </Link>
-            <Link to="/app/ho-so" title="Thông tin cá nhân" aria-label="Thông tin cá nhân" className="p-1 rounded-full">
-              <Avatar name={me.fullName} size={38} />
-            </Link>
+            <Link to="/app/ho-so" className="btn-outline min-h-11 whitespace-nowrap">Hồ sơ</Link>
           </div>
         </div>
       </header>

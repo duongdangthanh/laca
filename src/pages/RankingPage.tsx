@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAsync } from '@/lib/useAsync';
 import { getLeaderboard } from '@/lib/api';
 import { levelOf, num } from '@/lib/format';
-import { Avatar, Chip, ErrorBox, Loading, Pill } from '@/components/ui';
+import { Chip, ErrorBox, Loading, Pill } from '@/components/ui';
 import type { Member } from '@/lib/types';
 
 const CHIPS = ['Tất cả', 'Nam', 'Nữ'] as const;
@@ -37,7 +37,6 @@ export default function RankingPage() {
           <Link key={m.id} to={`/thanh-vien/${m.id}`} className={`rounded-2xl p-[18px] relative overflow-hidden ${i === 0 ? 'bg-ink text-white' : 'card text-ink'}`}>
             {i === 0 && <div className="absolute inset-0 pointer-events-none" style={{ background: 'repeating-linear-gradient(90deg,rgba(255,255,255,0.07) 0 2px,transparent 2px 60px)' }} />}
             <div className="relative flex items-center gap-3">
-              <Avatar name={m.fullName} size={i === 0 ? 54 : 48} dark={i === 0} />
               <div><div className={`font-display font-black text-[13px] tracking-[1px] ${i === 0 ? 'text-pink-light' : 'text-muted'}`}>HẠNG {m.rank}</div><div className="font-bold text-[15.5px] mt-[2px]">{m.fullName}</div></div>
             </div>
             <div className="relative flex items-end gap-2 mt-[14px]">
@@ -53,7 +52,6 @@ export default function RankingPage() {
         {rows.map((r) => (
           <Link key={r.id} to={`/thanh-vien/${r.id}`} className="flex items-center gap-3 px-4 py-[13px] border-b border-line-faint text-ink">
             <div className="w-[30px] font-display font-extrabold text-[17px] text-muted-3 text-center flex-none">{r.rank}</div>
-            <Avatar name={r.fullName} size={42} />
             <div className="flex-1 min-w-0"><div className="font-bold text-[15px] truncate">{r.fullName}</div><div className="text-[12.5px] text-muted">{levelOf(r.rating)} · {r.matches} trận</div></div>
             <div className="text-right flex-none w-[76px] font-display font-extrabold text-[17px] tracking-[-0.5px]">{num(r.rating)}</div>
           </Link>
@@ -61,7 +59,6 @@ export default function RankingPage() {
         {unranked.map((m) => (
           <Link key={m.id} to={`/thanh-vien/${m.id}`} className="flex flex-wrap items-center gap-3 px-4 py-[14px] border-b border-line-faint bg-paper text-ink">
             <div className="w-[30px] text-center text-muted-4 font-bold flex-none">—</div>
-            <Avatar name={m.fullName} size={42} />
             <div className="flex-1 min-w-0"><div className="font-bold text-[15px]">{m.fullName}</div><div className="text-[12.5px] text-muted">{levelOf(m.rating)} · {m.matches} trận</div></div>
             <Pill>{m.matches90d ?? 0}/10 trận trong 90 ngày</Pill>
             <span className="ml-auto text-right font-display font-extrabold text-[17px]">{num(m.rating)}</span>

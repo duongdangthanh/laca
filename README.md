@@ -1,6 +1,6 @@
 # Laca Team
 
-Ứng dụng CLB Pickleball dùng React, Vite, Node.js và MongoDB Atlas. MongoDB lưu tài khoản, phiên đăng nhập, hồ sơ, trận social, rating, trạng thái thông báo và yêu cầu gia nhập.
+Ứng dụng CLB Pickleball dùng React, Vite, Node.js và MongoDB Atlas. MongoDB lưu tài khoản, phiên đăng nhập, hồ sơ, trận social, rating và trạng thái thông báo.
 
 ## Chạy local với Atlas Free
 
@@ -13,11 +13,11 @@ Dùng Node.js 24 để khớp cấu hình build trên Netlify.
 
 Khi muốn chạy demo riêng bằng dữ liệu mẫu, đặt `VITE_DATA_BACKEND=demo` rồi khởi động lại. Dữ liệu demo được lưu trong trình duyệt. Database Atlas bắt đầu với dữ liệu riêng.
 
-## Tài khoản và duyệt
+## Tài khoản CLB
 
-- `/dang-ky` nhận họ tên, số điện thoại và mật khẩu từ 8 ký tự. Tài khoản mới ở trạng thái chờ duyệt.
-- Để cấp quyền cho admin đầu tiên, đăng ký tài khoản sẽ làm admin rồi chạy `npm run admin:promote -- 09XXXXXXXX` từ thư mục dự án. Lệnh duyệt và cấp quyền cho tài khoản khớp số điện thoại.
-- Admin đăng nhập ở `/dang-nhap` và mở **Quản lý tài khoản** tại `/app/duyet-tai-khoan`. Sau khi duyệt, người dùng có thể đăng nhập và xuất hiện trong danh sách người chơi. Để cấp quyền Admin, tìm một thành viên đã duyệt bằng số điện thoại rồi chọn **Cấp quyền Admin**.
+- `/dang-ky` nhận họ tên, số điện thoại và mật khẩu từ 8 ký tự. Đăng ký thành công sẽ đăng nhập ngay và xuất hiện trong danh sách người chơi. Tài khoản cũ ở trạng thái chờ sẽ được kích hoạt khi đăng nhập thành công lần đầu.
+- Để cấp quyền cho admin đầu tiên, đăng ký tài khoản sẽ làm admin rồi chạy `npm run admin:promote -- 09XXXXXXXX` từ thư mục dự án. Lệnh cấp quyền cho tài khoản khớp số điện thoại.
+- Admin đăng nhập ở `/dang-nhap` và mở **Quản lý tài khoản** tại `/app/quan-ly-tai-khoan`. Để cấp quyền Admin, tìm một thành viên bằng số điện thoại rồi chọn **Cấp quyền Admin**.
 - `/app/ho-so` cho phép sửa tên hiển thị, giới tính, tay thuận, giới thiệu và quyền công khai lịch sử điểm.
 
 ## Ghi nhận kết quả và xếp hạng

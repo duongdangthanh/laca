@@ -9,7 +9,7 @@ export const ME_ID = 'm-minh-anh';
 export const members: Member[] = [
   { id: 'm-quoc-huy', fullName: 'Trần Quốc Huy', gender: 'nam', handedness: 'Tay phải', rating: 1842, matches: 68, wins: 45, rank: 1 },
   { id: ME_ID, fullName: 'Nguyễn Minh Anh', gender: 'nu', handedness: 'Tay phải', rating: 1796, matches: 54, wins: 34, rank: 2, joinedAt: '2024-03-01',
-    bio: 'Bắt đầu chơi Pickleball từ 2023, mạnh về giao bóng xoáy và phối hợp đôi nam nữ. Thường có mặt ở buổi tập tối thứ ba và thứ sáu.' },
+    bio: 'Bắt đầu chơi Pickleball từ 2023, mạnh về giao bóng xoáy và phối hợp đôi nam nữ.' },
   { id: 'm-ngoc-linh', fullName: 'Đặng Ngọc Linh', gender: 'nu', handedness: 'Tay trái', rating: 1771, matches: 61, wins: 36, rank: 3 },
   { id: 'm-hoang-nam', fullName: 'Lê Hoàng Nam', gender: 'nam', handedness: 'Tay phải', rating: 1712, matches: 52, wins: 29, rank: 4 },
   { id: 'm-thu-trang', fullName: 'Phạm Thu Trang', gender: 'nu', handedness: 'Tay phải', rating: 1654, matches: 39, wins: 21, rank: 5 },

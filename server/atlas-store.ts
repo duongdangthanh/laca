@@ -2,7 +2,7 @@ import { MongoClient, MongoServerError, type Db, type Document } from 'mongodb';
 import { ddmm, gameWins, socialRatingChange } from '../src/lib/format';
 import type { MatchGame, MatchFormat, Member, NewMatchInput, Notification, ProfileInput, RatingTx } from '../src/lib/types';
 import { createAccountStore } from './accounts';
-import { RequestError, parseJoinRequest } from './input';
+import { RequestError } from './input';
 
 type Profile = Omit<Member, 'id' | 'rank' | 'matches90d'> & { _id: string; lastRatedAt?: Date };
 type Player = {
@@ -37,7 +37,6 @@ export function openAtlasStore(uri: string, database: string) {
   const db: Db = client.db(database);
   const profiles = db.collection<Profile>('profiles');
   const matches = db.collection<Match>('matches');
-  const joinRequests = db.collection('join_requests');
   const accounts = createAccountStore(client, db);
   let indexes: Promise<void> | undefined;
 
@@ -68,7 +67,7 @@ export function openAtlasStore(uri: string, database: string) {
       { $set: { eligible: { $gte: ['$matches90d', 10] } } },
       { $setWindowFields: { partitionBy: '$eligible', sortBy: { rating: -1 }, output: { rank: { $rank: {} } } } },
       { $project: {
-        _id: 0, id: '$_id', fullName: 1, gender: 1, handedness: 1, bio: 1, avatarUrl: 1, role: 1, joinedAt: 1,
+        _id: 0, id: '$_id', fullName: 1, gender: 1, handedness: 1, bio: 1, role: 1, joinedAt: 1,
         rating: 1, ratingPublic: 1, matches: 1, wins: 1, matches90d: 1, rank: { $cond: ['$eligible', '$rank', null] },
       } },
       id ? { $match: { id } } : { $sort: { rating: -1, id: 1 } },
@@ -185,9 +184,6 @@ export function openAtlasStore(uri: string, database: string) {
       await matches.updateMany({ players: { $elemMatch: { profileId: id, readAt: null } } },
         { $set: { 'players.$[player].readAt': new Date() } },
         { arrayFilters: [{ 'player.profileId': id, 'player.readAt': null }] });
-    },
-    async addJoinRequest(input: ReturnType<typeof parseJoinRequest>) {
-      await joinRequests.insertOne({ ...input, createdAt: new Date(), handled: false });
     },
   };
 }

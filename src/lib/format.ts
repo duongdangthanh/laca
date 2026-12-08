@@ -13,10 +13,6 @@ export const num = (n: number) => n.toLocaleString('vi-VN');
 
 export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 
-export function initials(name: string) {
-  return name.split(' ').filter(Boolean).slice(-2).map((w) => w[0]).join('').toUpperCase();
-}
-
 export const KIND_LABEL: Record<EventKind, string> = { train: 'Tập luyện', mini: 'Mini Game', tour: 'Giải đấu lớn' };
 
 const pad = (n: number) => String(n).padStart(2, '0');

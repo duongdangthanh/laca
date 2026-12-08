@@ -1,6 +1,6 @@
 import * as mock from '@/data/mock';
 import { demoMembers, demoRatingHistory, recordDemoMatch, saveDemoProfile } from './demo';
-import type { ApprovedAccount, ClubEvent, Member, NewMatchInput, Notification, PendingAccount, ProfileInput, RatingTx } from './types';
+import type { AdminCandidate, ClubEvent, Member, NewMatchInput, Notification, ProfileInput, RatingTx } from './types';
 
 export const isMock = import.meta.env.VITE_DATA_BACKEND !== 'atlas';
 export const DEMO_KEY = 'laca-demo';
@@ -47,15 +47,7 @@ export async function getOwnMember(): Promise<Member | null> {
   return id ? getMember(id) : null;
 }
 
-export async function listPendingAccounts(): Promise<PendingAccount[]> {
-  return atlas('pending');
-}
-
-export async function approveAccount(id: string) {
-  await atlas('approve', { method: 'POST', id });
-}
-
-export async function findApprovedAccount(phone: string): Promise<ApprovedAccount | null> {
+export async function findAdminCandidate(phone: string): Promise<AdminCandidate | null> {
   return atlas('admin-candidate', { method: 'POST', input: { phone } });
 }
 
@@ -121,9 +113,4 @@ export async function markAllNotificationsRead(): Promise<void> {
     return;
   }
   mockNoti = mockNoti.map((notification) => ({ ...notification, read: true }));
-}
-
-export async function sendJoinRequest(input: { fullName: string; phone: string; level: string; note?: string }) {
-  if (!isMock) await atlas('join', { method: 'POST', input });
-  return true;
 }

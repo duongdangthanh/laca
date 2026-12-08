@@ -47,7 +47,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await loginAccount(phone, password);
       await loadProfile();
     },
-    signUp: registerAccount,
+    async signUp(phone, password, fullName) {
+      await registerAccount(phone, password, fullName);
+      await loadProfile();
+    },
     async signInDemo(id) {
       if (!isMock) return;
       localStorage.setItem(DEMO_KEY, id);

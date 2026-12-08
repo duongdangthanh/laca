@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import PublicLayout from './components/PublicLayout';
 import MemberLayout from './components/MemberLayout';
 import HomePage from './pages/HomePage';
@@ -13,7 +13,7 @@ import SubmitResultPage from './pages/app/SubmitResultPage';
 import RatingPage from './pages/app/RatingPage';
 import NotificationsPage from './pages/app/NotificationsPage';
 import { isMock } from './lib/api';
-import ApprovalsPage from './pages/app/ApprovalsPage';
+import AccountManagementPage from './pages/app/AccountManagementPage';
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -44,7 +44,8 @@ export default function App() {
         <Route path="app" element={<MemberLayout />}>
           <Route index element={<DashboardPage />} />
           <Route path="nhap-ket-qua" element={<SubmitResultPage memberLayout />} />
-          <Route path="duyet-tai-khoan" element={<ApprovalsPage />} />
+          <Route path="quan-ly-tai-khoan" element={<AccountManagementPage />} />
+          <Route path="duyet-tai-khoan" element={<Navigate to="/app/quan-ly-tai-khoan" replace />} />
           <Route path="ho-so" element={<EditProfilePage />} />
           <Route path="rating" element={<RatingPage />} />
           <Route path="thong-bao" element={<NotificationsPage />} />
