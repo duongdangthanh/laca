@@ -147,7 +147,7 @@ export default function SubmitResultPage({ memberLayout = false }: { memberLayou
                 ))}
                 {!members.loading && !members.error && !pick.length && (
                   <div className="px-4 py-[26px] text-center text-sm text-muted">
-                    {members.data?.length ? 'Không còn thành viên phù hợp để chọn.' : 'Chưa có thành viên. Người chơi có thể đăng ký tài khoản để xuất hiện trong danh sách.'}
+                    {members.data?.length ? 'Không còn thành viên phù hợp để chọn.' : 'Chưa có thành viên. Người chơi có thể đăng ký hoặc Admin có thể tạo hồ sơ trước.'}
                   </div>
                 )}
               </div>

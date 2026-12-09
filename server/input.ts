@@ -1,5 +1,5 @@
 import { gameWins } from '../src/lib/format';
-import { TEAM_SIZE, type MatchFormat, type NewMatchInput, type ProfileInput } from '../src/lib/types';
+import { TEAM_SIZE, type MatchFormat, type NewMatchInput, type ProfileInput, type RegistrationInput } from '../src/lib/types';
 
 export class RequestError extends Error {
   constructor(public readonly status: number, message: string) {
@@ -125,5 +125,17 @@ export function parseCredentials(value: unknown, signup: boolean) {
   if (typeof password !== 'string' || !password || password.length > 128 || (signup && password.length < 8)) {
     throw new RequestError(400, signup ? 'Mật khẩu cần từ 8 đến 128 ký tự.' : 'Mật khẩu không hợp lệ.');
   }
-  return { phone, password, fullName: signup ? text(row.fullName, 'Họ và tên', 100, true) : undefined };
+  return { phone, password };
+}
+
+export function parseMemberName(value: unknown): string {
+  return text(object(value).fullName, 'Họ và tên', 100, true);
+}
+
+export function parseRegistration(value: unknown): RegistrationInput {
+  const { memberId } = object(value);
+  const credentials = parseCredentials(value, true);
+  if (memberId === undefined) return { ...credentials, fullName: parseMemberName(value) };
+  if (!isUuid(memberId)) throw new RequestError(400, 'Mã thành viên không hợp lệ.');
+  return { ...credentials, memberId: memberId.toLowerCase() };
 }

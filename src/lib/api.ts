@@ -1,6 +1,6 @@
 import * as mock from '@/data/mock';
 import { demoMembers, demoRatingHistory, recordDemoMatch, saveDemoProfile } from './demo';
-import type { AdminCandidate, ClubEvent, Member, NewMatchInput, Notification, ProfileInput, RatingTx } from './types';
+import type { AdminCandidate, ClubEvent, Member, MemberOption, NewMatchInput, Notification, ProfileInput, RatingTx, RegistrationInput } from './types';
 
 export const isMock = import.meta.env.VITE_DATA_BACKEND !== 'atlas';
 export const DEMO_KEY = 'laca-demo';
@@ -29,8 +29,16 @@ export function demoUserId() {
   return id === '1' ? mock.ME_ID : id;
 }
 
-export async function registerAccount(phone: string, password: string, fullName: string) {
-  await atlas('signup', { method: 'POST', input: { phone, password, fullName } });
+export async function registerAccount(input: RegistrationInput) {
+  await atlas('signup', { method: 'POST', input });
+}
+
+export async function listUnclaimedMembers(): Promise<MemberOption[]> {
+  return atlas('unclaimed-members');
+}
+
+export async function createMember(fullName: string): Promise<MemberOption> {
+  return atlas('create-member', { method: 'POST', input: { fullName } });
 }
 
 export async function loginAccount(phone: string, password: string) {

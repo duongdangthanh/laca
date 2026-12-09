@@ -95,3 +95,10 @@ export interface AdminCandidate {
   phone: string;
   role: NonNullable<Member['role']>;
 }
+
+export type MemberOption = Pick<Member, 'id' | 'fullName'>;
+
+export type RegistrationInput = {
+  phone: string;
+  password: string;
+} & ({ fullName: string } | { memberId: string });

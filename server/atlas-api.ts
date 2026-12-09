@@ -1,6 +1,6 @@
 import { openAtlasStore } from './atlas-store';
 import { SESSION_SECONDS } from './accounts';
-import { isUuid, parseAccountPhone, parseCredentials, parseMatch, parseProfile, readJson, RequestError } from './input';
+import { isUuid, parseAccountPhone, parseCredentials, parseMatch, parseMemberName, parseProfile, parseRegistration, readJson, RequestError } from './input';
 
 const SESSION_COOKIE = 'laca_session';
 
@@ -52,7 +52,7 @@ export function createAtlasHandler(env: AtlasEnvironment) {
       switch (request.method + ' ' + url.searchParams.get('resource')) {
         case 'POST signup': {
           await db.accounts.checkLimit('signup', address);
-          const token = await db.accounts.signup(parseCredentials(await readJson(request), true));
+          const token = await db.accounts.signup(parseRegistration(await readJson(request)));
           return json({ ok: true }, 201, cookie(token, SESSION_SECONDS, url));
         }
         case 'POST login': {
@@ -68,6 +68,11 @@ export function createAtlasHandler(env: AtlasEnvironment) {
           const viewer = await db.accounts.viewer(sessionToken(request));
           return json(viewer ? await db.getMember(viewer.id) : null);
         }
+        case 'GET unclaimed-members':
+          return json(await db.accounts.listUnclaimedMembers());
+        case 'POST create-member':
+          await requireViewer(true);
+          return json(await db.accounts.createMember(parseMemberName(await readJson(request))), 201);
         case 'GET members':
           return json(await db.listMembers());
         case 'GET member':

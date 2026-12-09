@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { DEMO_KEY, getOwnMember, isMock, loginAccount, logoutAccount, registerAccount } from './api';
-import type { Member } from './types';
+import type { Member, RegistrationInput } from './types';
 
 interface AuthState {
   me: Member | null;
@@ -8,7 +8,7 @@ interface AuthState {
   error: string | null;
   refreshProfile: () => Promise<void>;
   signIn: (phone: string, password: string) => Promise<void>;
-  signUp: (phone: string, password: string, fullName: string) => Promise<void>;
+  signUp: (input: RegistrationInput) => Promise<void>;
   signInDemo: (id: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -47,8 +47,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await loginAccount(phone, password);
       await loadProfile();
     },
-    async signUp(phone, password, fullName) {
-      await registerAccount(phone, password, fullName);
+    async signUp(input) {
+      await registerAccount(input);
       await loadProfile();
     },
     async signInDemo(id) {

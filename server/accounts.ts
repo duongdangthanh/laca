@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
 import { MongoServerError, type ClientSession, type Db, type MongoClient } from 'mongodb';
-import type { Member } from '../src/lib/types';
-import { RequestError, parseCredentials } from './input';
+import type { Member, RegistrationInput } from '../src/lib/types';
+import { RequestError } from './input';
 
 type Account = {
   _id: string;
@@ -12,6 +12,16 @@ type Account = {
   role: NonNullable<Member['role']>;
   createdAt: Date;
 };
+type Profile = Omit<Member, 'id' | 'rank' | 'matches90d'> & { _id: string; unclaimed?: true };
+const unclaimedMember = { unclaimed: true, role: 'member' } as const;
+
+function initialProfile(fullName: string, joined: Date) {
+  return {
+    fullName, rating: 1500, matches: 0, wins: 0, ratingPublic: true,
+    joinedAt: joined.toISOString().slice(0, 10),
+  };
+}
+
 type Session = { _id: string; accountId: string; expiresAt: Date };
 type Attempt = { _id: string; count: number; expiresAt: Date };
 export const SESSION_SECONDS = 7 * 24 * 60 * 60;
@@ -37,7 +47,7 @@ export function createAccountStore(client: MongoClient, db: Db) {
   const accounts = db.collection<Account>('accounts');
   const sessions = db.collection<Session>('sessions');
   const attempts = db.collection<Attempt>('auth_attempts');
-  const profiles = db.collection<Omit<Member, 'id' | 'rank' | 'matches90d'> & { _id: string }>('profiles');
+  const profiles = db.collection<Profile>('profiles');
 
   async function ready() {
     await Promise.all([
@@ -69,10 +79,7 @@ export function createAccountStore(client: MongoClient, db: Db) {
 
   function ensureProfile(account: Account, session: ClientSession) {
     return profiles.updateOne({ _id: account._id }, {
-      $setOnInsert: {
-        fullName: account.fullName, rating: 1500, matches: 0, wins: 0, ratingPublic: true,
-        joinedAt: account.createdAt.toISOString().slice(0, 10),
-      },
+      $setOnInsert: initialProfile(account.fullName, account.createdAt),
       $set: { role: account.role },
     }, { session, upsert: true });
   }
@@ -86,19 +93,33 @@ export function createAccountStore(client: MongoClient, db: Db) {
     return token;
   }
 
-  async function signup(input: ReturnType<typeof parseCredentials>) {
+  async function signup(input: RegistrationInput) {
     const salt = randomBytes(16);
     const hash = await derive(input.password, salt);
-    const account: Account = {
-      _id: randomUUID(), phone: input.phone, fullName: input.fullName!,
-      passwordHash: salt.toString('hex') + ':' + hash.toString('hex'),
-      role: 'member', status: 'approved', createdAt: new Date(),
-    };
+    const existingId = 'memberId' in input ? input.memberId : undefined;
+    const id = existingId ?? randomUUID();
+    const createdAt = new Date();
     try {
       return await client.withSession((session) => session.withTransaction(async () => {
+        let fullName: string;
+        if ('memberId' in input) {
+          const profile = await profiles.findOneAndUpdate(
+            { _id: id, ...unclaimedMember }, { $unset: { unclaimed: '' } },
+            { session, projection: { fullName: 1 } },
+          );
+          if (!profile) throw new RequestError(409, 'Hồ sơ này đã được liên kết hoặc không còn trong danh sách. Hãy chọn lại.');
+          fullName = profile.fullName;
+        } else {
+          fullName = input.fullName;
+        }
+        const account: Account = {
+          _id: id, phone: input.phone, fullName, createdAt,
+          passwordHash: salt.toString('hex') + ':' + hash.toString('hex'),
+          role: 'member', status: 'approved',
+        };
         await accounts.insertOne(account, { session });
-        await ensureProfile(account, session);
-        return startSession(account._id, session);
+        if (!existingId) await ensureProfile(account, session);
+        return startSession(id, session);
       }, { writeConcern: { w: 'majority' }, timeoutMS: 15_000 }));
     } catch (error) {
       if (error instanceof MongoServerError && error.code === 11000 && error.keyPattern?.phone) {
@@ -143,6 +164,16 @@ export function createAccountStore(client: MongoClient, db: Db) {
 
   return {
     ready, checkLimit, signup, login, viewer, logout,
+    async createMember(fullName: string) {
+      const id = randomUUID();
+      await profiles.insertOne({ _id: id, ...initialProfile(fullName, new Date()), ...unclaimedMember });
+      return { id, fullName };
+    },
+    async listUnclaimedMembers() {
+      const rows = await profiles.find(unclaimedMember, { projection: { fullName: 1 } })
+        .sort({ fullName: 1, _id: 1 }).toArray();
+      return rows.map(({ _id, fullName }) => ({ id: _id, fullName }));
+    },
     grantAdmin: (filter: { _id: string } | { phone: string }) => activateAccount(filter, true),
     async findAccount(phone: string) {
       const account = await accounts.findOne({ phone }, {

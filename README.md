@@ -15,9 +15,9 @@ Khi muốn chạy demo riêng bằng dữ liệu mẫu, đặt `VITE_DATA_BACKEN
 
 ## Tài khoản CLB
 
-- `/dang-ky` nhận họ tên, số điện thoại và mật khẩu từ 8 ký tự. Đăng ký thành công sẽ đăng nhập ngay và xuất hiện trong danh sách người chơi. Tài khoản cũ ở trạng thái chờ sẽ được kích hoạt khi đăng nhập thành công lần đầu.
+- Khi đăng ký ở `/dang-ky`, chọn tên trong mục **Tôi là** để liên kết hồ sơ có sẵn, hoặc chọn **Chưa được tạo** và nhập họ tên để tạo hồ sơ mới. Đăng ký bằng số điện thoại và mật khẩu từ 8 ký tự. Hệ thống đăng nhập ngay và giữ điểm, lịch sử trận của hồ sơ đã liên kết. Tài khoản cũ ở trạng thái chờ sẽ được kích hoạt khi đăng nhập thành công lần đầu.
 - Để cấp quyền cho admin đầu tiên, đăng ký tài khoản sẽ làm admin rồi chạy `npm run admin:promote -- 09XXXXXXXX` từ thư mục dự án. Lệnh cấp quyền cho tài khoản khớp số điện thoại.
-- Admin đăng nhập ở `/dang-nhap` và mở **Quản lý tài khoản** tại `/app/quan-ly-tai-khoan`. Để cấp quyền Admin, tìm một thành viên bằng số điện thoại rồi chọn **Cấp quyền Admin**.
+- Admin đăng nhập ở `/dang-nhap` và mở **Quản lý tài khoản** tại `/app/quan-ly-tai-khoan`. Chọn **Tạo thành viên** để thêm người chơi có thể ghi kết quả trước khi có tài khoản. Để cấp quyền Admin, tìm một tài khoản bằng số điện thoại rồi chọn **Cấp quyền Admin**.
 - `/app/ho-so` cho phép sửa tên hiển thị, giới tính, tay thuận, giới thiệu và quyền công khai lịch sử điểm.
 
 ## Ghi nhận kết quả và xếp hạng
